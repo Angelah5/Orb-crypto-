@@ -1,0 +1,36 @@
+name: Crypto ORB Signal Bot (NY Forex)
+
+on:
+  schedule:
+    # 13:30–14:10 UTC covers the winter NY 08:30–09:10 EST window (16:30–17:10 EAT).
+    - cron: "*/5 13-14 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      send_test_email:
+        description: "Send a test email on manual run"
+        required: false
+        default: "false"
+        type: choice
+        options:
+          - "false"
+          - "true"
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run signal scanner
+        env:
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          ALERT_EMAIL: ${{ secrets.ALERT_EMAIL }}
+          SEND_TEST_EMAIL: ${{ inputs.send_test_email || 'false' }}
+        run: python scanner.py
